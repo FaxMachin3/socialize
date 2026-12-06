@@ -1,6 +1,6 @@
 const express = require("express");
 const request = require("request");
-const config = require("config");
+const config = require('../../config/environment');
 const router = express.Router();
 const { check, validationResult } = require("express-validator");
 
@@ -371,24 +371,28 @@ router.delete("/education/:edu_id", auth, async (req, res) => {
 
 router.get("/github/:username", (req, res) => {
     try {
+        if (!/^[a-zA-Z0-9-]{1,39}$/.test(req.params.username)) {
+            return res.status(400).json({ msg: 'Invalid GitHub username' });
+        }
         const options = {
-            uri: `https://api.github.com/users/${
-                req.params.username
-            }/repos?per_page=5&sort=created:asc&client_id=${config.get(
-                "githubClientID"
-            )}&client_secret=${config.get("githubSecret")}`,
-            method: `GET`,
-            headers: { "user-agent": "node.js" }
+            uri: `https://api.github.com/users/${encodeURIComponent(req.params.username)}/repos?per_page=5&sort=created&direction=asc`,
+            method: 'GET',
+            json: true,
+            timeout: 10000,
+            headers: {
+                'user-agent': 'socialize',
+                ...(config.githubToken ? { authorization: `Bearer ${config.githubToken}` } : {})
+            }
         };
 
         request(options, (error, response, body) => {
-            if (error) console.error(error);
+            if (error || !response) return res.status(502).json({ msg: 'GitHub request failed' });
 
             if (response.statusCode !== 200) {
                 return res.status(404).json({ msg: "No github profile found" });
             }
 
-            res.json(JSON.parse(body));
+            res.json(body);
         });
     } catch (error) {
         console.error(error.message);
@@ -400,3 +404,4 @@ router.get("/github/:username", (req, res) => {
 });
 
 module.exports = router;
+

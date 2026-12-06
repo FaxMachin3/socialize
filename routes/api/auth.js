@@ -3,7 +3,7 @@ const router = express.Router();
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const { check, validationResult } = require("express-validator");
-const config = require("config");
+const config = require('../../config/environment');
 
 const auth = require("../../middleware/auth");
 const User = require("../../models/User");
@@ -75,7 +75,7 @@ router.post(
 
             jwt.sign(
                 payload,
-                config.get("jwtSecret"),
+                config.jwtSecret,
                 {
                     expiresIn: 360000
                 },
@@ -94,3 +94,4 @@ router.post(
 );
 
 module.exports = router;
+

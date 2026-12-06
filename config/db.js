@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
-const config = require('config');
+const config = require('./environment');
 
-const db = config.get('mongoURI');
+const db = config.mongoURI;
 
 const connectDB = async () => {
     try {
@@ -14,10 +14,11 @@ const connectDB = async () => {
         });
         console.log('mongoose connection established');
     } catch (error) {
-        console.log(error.message);
+        console.error('Database connection failed');
         // exit process with failure
         process.exit(1);
     }
 };
 
 module.exports = connectDB;
+
